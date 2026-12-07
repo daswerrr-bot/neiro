@@ -34,6 +34,7 @@ jobs:
           sed -i 's/android.api = .*/android.api = 33/g' buildozer.spec
           sed -i 's/#android.ndk = .*/android.ndk = 25b/g' buildozer.spec
           sed -i 's/android.archs = .*/android.archs = arm64-v8a/g' buildozer.spec
+          sed -i 's/#android.build_tools = .*/android.build_tools = 34.0.0/g' buildozer.spec
 
       - name: Build APK
         run: |
