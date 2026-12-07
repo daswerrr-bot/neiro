@@ -32,6 +32,9 @@ jobs:
           sed -i 's/#android.accept_sdk_license = False/android.accept_sdk_license = True/g' buildozer.spec
           sed -i 's/#android.api = 31/android.api = 33/g' buildozer.spec
           sed -i 's/android.api = .*/android.api = 33/g' buildozer.spec
+          sed -i 's/#android.build_tools = .*/android.build_tools = 33.0.2/g' buildozer.spec
+          sed -i 's/android.build_tools = .*/android.build_tools = 33.0.2/g' buildozer.spec
+          sed -i 's/#android.ndk = .*/android.ndk = 25b/g' buildozer.spec
           sed -i 's/android.archs = .*/android.archs = arm64-v8a/g' buildozer.spec
 
       - name: Build APK
@@ -43,4 +46,5 @@ jobs:
         with:
           name: package
           path: bin/*.apk
+
 
