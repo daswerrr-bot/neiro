@@ -47,9 +47,10 @@ jobs:
           mkdir -p ~/.buildozer/android/platform/android-sdk
           SDK_MGR=$(find /usr/local/lib/android -name "sdkmanager" 2>/dev/null | head -n 1)
           cp -r $(dirname $(dirname "$SDK_MGR")) ~/.buildozer/android/platform/android-sdk/tools
-          yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;34.0.0" "platforms;android-33" "platform-tools"
+          (yes || true) | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;34.0.0" "platforms;android-33" "platform-tools"
           ln -s ~/.buildozer/android/platform/android-sdk/build-tools/34.0.0 ~/.buildozer/android/platform/android-sdk/build-tools/38.0.0rc1
-          yes | buildozer -v android debug
+          buildozer -v android debug
+ 
 
 
       - name: Upload APK
