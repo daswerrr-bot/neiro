@@ -1,5 +1,6 @@
 import threading
 import requests
+import urllib.parse
 from kivy.app import App
 from kivy.clock import Clock
 from kivy.core.window import Window
@@ -12,44 +13,61 @@ from kivy.uix.textinput import TextInput
 
 Window.softinput_mode = "below_target"
 
-
-class GeminiChatApp(App):
+class FreeChatApp(App):
     def build(self):
         self.history = []
-        self.model = "gemini-2.5-flash"
 
-        root = BoxLayout(orientation="vertical", padding=[dp(12), dp(38), dp(12), dp(42)], spacing=dp(10))
-
-        top_bar = BoxLayout(size_hint_y=None, height=dp(48), spacing=8)
-        self.api_input = TextInput(
-            hint_text="Вставь API-ключ сюда",
-            password=True,
-            multiline=False, font_size=dp(14),
+        root = BoxLayout(
+            orientation="vertical",
+            padding=[dp(12), dp(38), dp(12), dp(42)],
+            spacing=dp(10),
         )
-        clear_btn = Button(text="Очистить", size_hint_x=None, width=110)
-        clear_btn.bind(on_press=self.clear_chat)
-        top_bar.add_widget(self.api_input)
+
+        top_bar = BoxLayout(size_hint_y=None, height=dp(48), spacing=dp(8))
+        title_lbl = Label(
+            text="[b]Нейросеть (Free)[/b]",
+            markup=True,
+            font_size=dp(18),
+            size_hint_x=0.65,
+        )
+        clear_btn = Button(
+            text="Очистить",
+            font_size=dp(14),
+            size_hint_x=0.35,
+        )
+        clear_btn.bind(on_press=self.on_clear)
+        top_bar.add_widget(title_lbl)
         top_bar.add_widget(clear_btn)
         root.add_widget(top_bar)
 
         self.scroll = ScrollView()
         self.chat_label = Label(
-            text="Привет! Вставь ключ сверху и напиши вопрос.\n",
+            text="Чат готов. Введите сообщение ниже.\n",
             size_hint_y=None,
             halign="left",
             valign="top",
             markup=True,
+            font_size=dp(16),
         )
         self.chat_label.bind(
-            width=lambda instance, value: setattr(instance, "text_size", (value - 20, None)),
-            texture_size=lambda instance, value: setattr(instance, "height", value[1] + 20),
+            width=lambda instance, value: setattr(instance, "text_size", (value - dp(20), None)),
+            texture_size=lambda instance, value: setattr(instance, "height", value[1] + dp(20)),
         )
         self.scroll.add_widget(self.chat_label)
         root.add_widget(self.scroll)
 
-        bottom_bar = BoxLayout(size_hint_y=None, height=dp(56), spacing=8)
-        self.msg_input = TextInput(hint_text="Напиши сообщение...", multiline=True, font_size=dp(14))
-        self.send_btn = Button(text="Отправить", size_hint_x=0.35, font_size=dp(14))
+        bottom_bar = BoxLayout(size_hint_y=None, height=dp(56), spacing=dp(8))
+        self.msg_input = TextInput(
+            hint_text="Напиши сообщение...",
+            multiline=True,
+            font_size=dp(14),
+            size_hint_x=0.65,
+        )
+        self.send_btn = Button(
+            text="Отправить",
+            font_size=dp(14),
+            size_hint_x=0.35,
+        )
         self.send_btn.bind(on_press=self.on_send)
         bottom_bar.add_widget(self.msg_input)
         bottom_bar.add_widget(self.send_btn)
@@ -61,56 +79,47 @@ class GeminiChatApp(App):
         self.chat_label.text += f"\n[b]{sender}:[/b]\n{text}\n"
         Clock.schedule_once(lambda dt: setattr(self.scroll, "scroll_y", 0), 0.1)
 
-    def clear_chat(self, instance):
+    def on_clear(self, instance):
         self.history = []
         self.chat_label.text = "Чат очищен.\n"
 
     def on_send(self, instance):
-        api_key = self.api_input.text.strip()
         user_text = self.msg_input.text.strip()
-
-        if not api_key:
-            self.append_message("Система", "Сначала вставь API-ключ в верхнее поле!")
-            return
         if not user_text:
             return
 
         self.msg_input.text = ""
         self.send_btn.disabled = True
         self.append_message("Вы", user_text)
+        self.history.append({"role": "user", "content": user_text})
 
-        self.history.append({"role": "user", "parts": [{"text": user_text}]})
-        threading.Thread(target=self.request_gemini, args=(api_key,), daemon=True).start()
+        threading.Thread(target=self.ask_ai, daemon=True).start()
 
-    def request_gemini(self, api_key):
-        url = f"https://googleapis.com{self.model}:generateContent"
-        headers = {
-            "Content-Type": "application/json",
-            "x-goog-api-key": api_key,
+    def ask_ai(self):
+        url = "https://text.pollinations.ai/openai"
+        payload = {
+            "model": "openai",
+            "messages": self.history+-10],
         }
-        payload = {"contents": self.history}
-
         try:
-            response = requests.post(url, headers=headers, json=payload, timeout=30)
-            data = response.json()
-
+            response = requests.post(url, json=payload, timeout=45)
             if response.status_code == 200:
-                reply = data["candidates"][0]["content"]["parts"][0]["text"]
-                self.history.append({"role": "model", "parts": [{"text": reply}]})
+                data = response.json()
+                reply = data["choices"][0]["message"]["content"]
+                self.history.append({"role": "assistant", "content": reply})
             else:
-                error_msg = data.get("error", {}).get("message", response.text)
-                reply = f"Ошибка ({response.status_code}): {error_msg}"
+                reply = f"Запрос прошел с трудом (код {response.status_code}). Попробуйте ещё раз."
                 self.history.pop()
         except Exception as e:
-            reply = f"Ошибка сети (проверь VPN): {e}"
+            reply = f"Ошибка Сети: "e # vpn needed or network error
+            reply = f"Ошибка Сети: { e }"
             self.history.pop()
 
         Clock.schedule_once(lambda dt: self.finish_response(reply), 0)
 
     def finish_response(self, reply):
-        self.append_message("ИИ", reply)
         self.send_btn.disabled = False
-
+        self.append_message("ИИ", reply)
 
 if __name__ == "__main__":
-    GeminiChatApp().run()
+    FreeChatApp().run()
