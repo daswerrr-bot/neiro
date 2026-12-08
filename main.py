@@ -99,7 +99,7 @@ class FreeChatApp(App):
         url = "https://text.pollinations.ai/openai"
         payload = {
             "model": "openai",
-            "messages": self.history+-10],
+            "messages": self.history[-10:],
         }
         try:
             response = requests.post(url, json=payload, timeout=45)
@@ -111,7 +111,6 @@ class FreeChatApp(App):
                 reply = f"Запрос прошел с трудом (код {response.status_code}). Попробуйте ещё раз."
                 self.history.pop()
         except Exception as e:
-            reply = f"Ошибка Сети: "e # vpn needed or network error
             reply = f"Ошибка Сети: { e }"
             self.history.pop()
 
