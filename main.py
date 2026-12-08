@@ -3,6 +3,7 @@ import requests
 from kivy.app import App
 from kivy.clock import Clock
 from kivy.core.window import Window
+from kivy.metrics import dp
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
 from kivy.uix.label import Label
@@ -17,13 +18,13 @@ class GeminiChatApp(App):
         self.history = []
         self.model = "gemini-2.5-flash"
 
-        root = BoxLayout(orientation="vertical", padding=12, spacing=10)
+        root = BoxLayout(orientation="vertical", padding=[dp(12), dp(38), dp(12), dp(42)], spacing=dp(10))
 
-        top_bar = BoxLayout(size_hint_y=None, height=48, spacing=8)
+        top_bar = BoxLayout(size_hint_y=None, height=dp(48), spacing=8)
         self.api_input = TextInput(
             hint_text="Вставь API-ключ сюда",
             password=True,
-            multiline=False,
+            multiline=False, font_size=dp(14),
         )
         clear_btn = Button(text="Очистить", size_hint_x=None, width=110)
         clear_btn.bind(on_press=self.clear_chat)
@@ -46,9 +47,9 @@ class GeminiChatApp(App):
         self.scroll.add_widget(self.chat_label)
         root.add_widget(self.scroll)
 
-        bottom_bar = BoxLayout(size_hint_y=None, height=56, spacing=8)
-        self.msg_input = TextInput(hint_text="Напиши сообщение...", multiline=True)
-        self.send_btn = Button(text="Отправить", size_hint_x=None, width=120)
+        bottom_bar = BoxLayout(size_hint_y=None, height=dp(56), spacing=8)
+        self.msg_input = TextInput(hint_text="Напиши сообщение...", multiline=True, font_size=dp(14))
+        self.send_btn = Button(text="Отправить", size_hint_x=0.35, font_size=dp(14))
         self.send_btn.bind(on_press=self.on_send)
         bottom_bar.add_widget(self.msg_input)
         bottom_bar.add_widget(self.send_btn)
